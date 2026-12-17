@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Digital Logic Design Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fc;color:#17243b;font:16px/1.6 system-ui,sans-serif}
+header{background:#152b50;color:white;padding:40px max(24px,calc((100% - 1050px)/2))}
+h1{line-height:1.15}
+main{max-width:1050px;margin:auto;padding:24px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+nav a{background:white;padding:10px;border-radius:8px;color:#234e9a;text-decoration:none}
+section{background:white;margin:24px 0;padding:24px;border:1px solid #dce4f0;border-radius:14px;scroll-margin-top:12px}
+h2{color:#183d76}
+h3{margin-top:24px}
+figure{margin:0;background:#f5f8ff;border-radius:10px;text-align:center}
+svg{width:100%;max-width:650px}
+figcaption{color:#52627a;padding:8px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #dce4f0;padding:8px;text-align:center}
+th{background:#e8efff}
+.code{position:relative;background:#142238;color:#e9f1ff;border-radius:10px;padding:42px 16px 12px}
+pre{overflow:auto;margin:0;white-space:pre;tab-size:4}
+button{cursor:pointer;border:0;border-radius:6px;padding:8px 12px;background:#dce9ff;color:#173b73;font-weight:bold}
+.code button{position:absolute;right:10px;top:8px}
+@media print{nav,button{display:none}section{break-before:page;border:0}body{background:white}.code{background:white;color:black;border:1px solid #aaa;padding:10px}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<header>
+<h1>Digital Logic Design Laboratory</h1>
+<p>18 experiments · Verilog HDL · Xilinx Vivado 2018.3</p>
+<button onclick="window.print()">Print manual</button>
+</header>
+<main>
+<h2>Experiment index</h2>
+<nav><a href="#e1">01 · Boolean Y = A·B + C</a>
+<a href="#e2">02 · Design a Full Adder</a>
+<a href="#e3">03 · Realize a Full Adder</a>
+<a href="#e4">04 · Realize a Half Subtractor</a>
+<a href="#e5">05 · Realize a Full Subtractor</a>
+<a href="#e6">06 · 4-bit ALU Using Verilog</a>
+<a href="#e7">07a · Binary-to-Gray</a>
+<a href="#e8">07b · Gray-to-Binary</a>
+<a href="#e9">08a · Binary-to-Excess-3</a>
+<a href="#e10">08b · Excess-3-to-Binary</a>
+<a href="#e12">09 · 3:8 Decoder</a>
+<a href="#e13">10 · 8:3 Priority Encoder</a>
+<a href="#e15">11 · 2-bit Comparator</a>
+<a href="#e16">12 · 4-bit Magnitude Comparator</a>
+<a href="#e17">13 · JK Flip-Flop</a>
+<a href="#e18">14 · SR Flip-Flop</a>
+<a href="#e19">15 · T Flip-Flop</a>
+<a href="#e20">16 · D Flip-Flop</a></nav>
+<h2>Common simulation procedure</h2>
+<p>Create a new RTL project in Vivado 2018.3 and select your laboratory FPGA device.</p>
+<p>Add the design module as a Design Source (.v).</p>
+<p>Add the testbench as a Simulation Source (.v). Set the testbench as simulation top if needed.</p>
+<p>Select Run Simulation &gt; Run Behavioral Simulation. Use Run All if necessary.</p>
+<p>Compare the waveform with the expected truth table. Record the actual waveform and result.</p>
+<section id="e1">
+<h2>01 | Simplify the given Boolean Expression (Y = A·B + C)</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Logic circuit for Y = AB + C" role="img" style="width:400px;max-width:100%;height:auto" viewBox="0 0 400 115" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H90 V52 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M34 30 H90 V38 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 28 H130 Q158 28 158 45.0 Q158 62 130 62 H110 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="132" y="49.0">AND</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="start" x="182" y="38">A·B</text><path d="M158 45 H215 V60 H234" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="94">C</text><path d="M34 90 H215 V75 H234" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M234 50 Q266 50 284 67.0 Q266 84 234 84 Q251 67.0 234 50 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="259" y="71.0">OR</text><path d="M284 67 H332" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="340" y="71">Y</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>Boolean expression: Y = A · B + C. Y is high (1) when both A and B are high, or when C is high.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>A</th><th>B</th><th>C</th><th>Y = AB + C</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>logic_circuit.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module logic_circuit(a, b, c, y);
+input a;
+input b;
+input c;
+output y;
+assign y = (a &amp; b) | c;
+endmodule</code></pre></div>
+<h3>logic_circuit_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module logic_circuit_tb;
+reg a;
+reg b;
+reg c;
+wire y;
+logic_circuit DUT(
+    .a(a),
+    .b(b),
+    .c(c),
+    .y(y)
+);
+initial begin
+    a = 0; b = 0; c = 0; #10;
+    a = 0; b = 0; c = 1; #10;
+    a = 0; b = 1; c = 1; #10;
+    a = 1; b = 0; c = 0; #10;
+    a = 1; b = 0; c = 1; #10;
+    a = 1; b = 1; c = 0; #10;
+    a = 1; b = 1; c = 1; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e2">
+<h2>02 | Design a Full Adder</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Full Adder Sum logic" role="img" style="width:410px;max-width:100%;height:auto" viewBox="0 0 410 115" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H90 V38 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H90 V52 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M104 28 Q121 45.0 104 62" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 28 Q142 28 160 45.0 Q142 62 110 62 Q127 45.0 110 28 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="135" y="49.0">XOR</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="start" x="182" y="38">A⊕B</text><path d="M160 45 H215 V60 H236" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="94">C</text><path d="M34 90 H215 V75 H236" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M230 50 Q247 67.0 230 84" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M236 50 Q268 50 286 67.0 Q268 84 236 84 Q253 67.0 236 50 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="261" y="71.0">XOR</text><path d="M286 67 H334" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="342" y="71">Sum</text></svg></div><div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Full Adder Carry logic" role="img" style="width:410px;max-width:100%;height:auto" viewBox="0 0 410 200" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H90 V38 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H90 V52 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 28 H130 Q158 28 158 45.0 Q158 62 130 62 H110 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="132" y="49.0">AND</text><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="94">B</text><path d="M34 90 H90 V98 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="124">C</text><path d="M34 120 H90 V112 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 88 H130 Q158 88 158 105.0 Q158 122 130 122 H110 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="132" y="109.0">AND</text><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="154">A</text><path d="M34 150 H90 V158 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="184">C</text><path d="M34 180 H90 V172 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 148 H130 Q158 148 158 165.0 Q158 182 130 182 H110 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="132" y="169.0">AND</text><path d="M158 45 H196 V91 H224" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M158 105 H224" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M158 165 H196 V119 H224" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M224 84 Q256 84 274 105.0 Q256 126 224 126 Q241 105.0 224 84 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="249" y="109.0">OR</text><path d="M274 105 H322" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="330" y="109">Carry</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A Full Adder is a combinational logic circuit used to add three 1-bit binary numbers. 1. Combinational Circuit: output depends only on the present inputs. 2. Sequential Circuit: output depends on present inputs as well as previous state (memory). Boolean Expressions: Sum = A ⊕ B ⊕ C, Carry = AB + BC + AC.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>A</th><th>B</th><th>Cin</th><th>Sum</th><th>Carry</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>full_adder.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module full_adder(a, b, c, sum, carry);
+input a;
+input b;
+input c;
+output sum;
+output carry;
+assign sum = a ^ b ^ c;
+assign carry = (a &amp; b) | (b &amp; c) | (a &amp; c);
+endmodule</code></pre></div>
+<h3>full_adder_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module full_adder_tb;
+reg a;
+reg b;
+reg c;
+wire sum;
+wire carry;
+full_adder DUT(
+    .a(a),
+    .b(b),
+    .c(c),
+    .sum(sum),
+    .carry(carry)
+);
+initial begin
+    a = 0; b = 0; c = 0; #10;
+    a = 0; b = 0; c = 1; #10;
+    a = 0; b = 1; c = 0; #10;
+    a = 0; b = 1; c = 1; #10;
+    a = 1; b = 0; c = 0; #10;
+    a = 1; b = 0; c = 1; #10;
+    a = 1; b = 1; c = 0; #10;
+    a = 1; b = 1; c = 1; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e3">
+<h2>03 | Realize a Full Adder (Using Logic Gates)</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Full Adder Sum logic" role="img" style="width:410px;max-width:100%;height:auto" viewBox="0 0 410 115" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H90 V38 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H90 V52 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M104 28 Q121 45.0 104 62" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 28 Q142 28 160 45.0 Q142 62 110 62 Q127 45.0 110 28 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="135" y="49.0">XOR</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="start" x="182" y="38">A⊕B</text><path d="M160 45 H215 V60 H236" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="94">C</text><path d="M34 90 H215 V75 H236" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M230 50 Q247 67.0 230 84" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M236 50 Q268 50 286 67.0 Q268 84 236 84 Q253 67.0 236 50 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="261" y="71.0">XOR</text><path d="M286 67 H334" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="342" y="71">Sum</text></svg></div><div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Full Adder Carry logic" role="img" style="width:410px;max-width:100%;height:auto" viewBox="0 0 410 200" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H90 V38 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H90 V52 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 28 H130 Q158 28 158 45.0 Q158 62 130 62 H110 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="132" y="49.0">AND</text><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="94">B</text><path d="M34 90 H90 V98 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="124">C</text><path d="M34 120 H90 V112 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 88 H130 Q158 88 158 105.0 Q158 122 130 122 H110 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="132" y="109.0">AND</text><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="154">A</text><path d="M34 150 H90 V158 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="184">C</text><path d="M34 180 H90 V172 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 148 H130 Q158 148 158 165.0 Q158 182 130 182 H110 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="132" y="169.0">AND</text><path d="M158 45 H196 V91 H224" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M158 105 H224" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M158 165 H196 V119 H224" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M224 84 Q256 84 274 105.0 Q256 126 224 126 Q241 105.0 224 84 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="249" y="109.0">OR</text><path d="M274 105 H322" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="330" y="109">Carry</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A Full Adder can be realized using two Half Adders and one OR gate (two XOR gates, two AND gates, and one OR gate). Sum = A ⊕ B ⊕ C, Carry = (A · B) + ((A ⊕ B) · C).</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>A</th><th>B</th><th>Cin</th><th>Sum</th><th>Carry</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>full_adder_gates.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module full_adder_gates(a, b, c, sum, carry);
+input a, b, c;
+output sum, carry;
+wire x, p, r;
+xor (x, a, b);
+xor (sum, x, c);
+and (p, a, b);
+and (r, x, c);
+or  (carry, p, r);
+endmodule</code></pre></div>
+<h3>full_adder_gates_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module full_adder_gates_tb;
+reg a, b, c;
+wire sum, carry;
+full_adder_gates DUT(
+    .a(a),
+    .b(b),
+    .c(c),
+    .sum(sum),
+    .carry(carry)
+);
+initial begin
+    a = 0; b = 0; c = 0; #10;
+    a = 0; b = 0; c = 1; #10;
+    a = 0; b = 1; c = 0; #10;
+    a = 0; b = 1; c = 1; #10;
+    a = 1; b = 0; c = 0; #10;
+    a = 1; b = 0; c = 1; #10;
+    a = 1; b = 1; c = 0; #10;
+    a = 1; b = 1; c = 1; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e4">
+<h2>04 | Realize a Half Subtractor</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Half Subtractor Difference" role="img" style="width:395px;max-width:100%;height:auto" viewBox="0 0 395 85" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H90 V38 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H90 V52 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M104 28 Q121 45.0 104 62" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 28 Q142 28 160 45.0 Q142 62 110 62 Q127 45.0 110 28 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="135" y="49.0">XOR</text><path d="M160 45 H216" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="224" y="49">Difference (d)</text></svg></div><div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Half Subtractor Borrow" role="img" style="width:395px;max-width:100%;height:auto" viewBox="0 0 395 85" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H90" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M90 13 L124 30.0 L90 47 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><circle cx="128" cy="30.0" r="4" fill="white" stroke="#26364b" stroke-width="1.6"/><path d="M132 30 H175 V38 H195" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H175 V52 H195" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M195 28 H215 Q243 28 243 45.0 Q243 62 215 62 H195 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="217" y="49.0">AND</text><path d="M243 45 H296" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="304" y="49">Borrow</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A Half Subtractor is a combinational circuit that subtracts two 1-bit binary numbers and produces Difference and Borrow outputs. D = A ⊕ B, Borrow = A̅ · B.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>a</th><th>b</th><th>d</th><th>borrow</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>half_subtractor.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module half_subtractor(a, b, d, borrow);
+input a;
+input b;
+output d;
+output borrow;
+assign d = a ^ b;
+assign borrow = (~a) &amp; b;
+endmodule</code></pre></div>
+<h3>half_subtractor_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module half_subtractor_tb;
+reg a;
+reg b;
+wire d;
+wire borrow;
+half_subtractor DUT(
+    .a(a),
+    .b(b),
+    .d(d),
+    .borrow(borrow)
+);
+initial begin
+    a = 0; b = 0; #10;
+    a = 0; b = 1; #10;
+    a = 1; b = 0; #10;
+    a = 1; b = 1; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e5">
+<h2>05 | Realize a Full Subtractor</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Full Subtractor Difference" role="img" style="width:460px;max-width:100%;height:auto" viewBox="0 0 460 115" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H90 V38 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H90 V52 H110" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M104 28 Q121 45.0 104 62" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M110 28 Q142 28 160 45.0 Q142 62 110 62 Q127 45.0 110 28 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="135" y="49.0">XOR</text><path d="M160 45 H215 V60 H236" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="94">C</text><path d="M34 90 H215 V75 H236" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M230 50 Q247 67.0 230 84" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M236 50 Q268 50 286 67.0 Q268 84 236 84 Q253 67.0 236 50 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="261" y="71.0">XOR</text><path d="M286 67 H334" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="342" y="71">d</text></svg></div><div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Full Subtractor Borrow" role="img" style="width:460px;max-width:100%;height:auto" viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg"><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="34">A</text><path d="M34 30 H80" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M80 13 L114 30.0 L80 47 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><circle cx="118" cy="30.0" r="4" fill="white" stroke="#26364b" stroke-width="1.6"/><path d="M122 30 H155 V38 H175" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="64">B</text><path d="M34 60 H155 V52 H175" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M175 28 H195 Q223 28 223 45.0 Q223 62 195 62 H175 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="197" y="49.0">AND</text><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="94">A</text><path d="M34 90 H80" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M80 73 L114 90.0 L80 107 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><circle cx="118" cy="90.0" r="4" fill="white" stroke="#26364b" stroke-width="1.6"/><path d="M122 90 H155 V98 H175" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="124">C</text><path d="M34 120 H155 V112 H175" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M175 88 H195 Q223 88 223 105.0 Q223 122 195 122 H175 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="197" y="109.0">AND</text><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="154">B</text><path d="M34 150 H155 V158 H175" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="normal" text-anchor="start" x="12" y="184">C</text><path d="M34 180 H155 V172 H175" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M175 148 H195 Q223 148 223 165.0 Q223 182 195 182 H175 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="197" y="169.0">AND</text><path d="M223 45 H260 V91 H288" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M223 105 H288" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M223 165 H260 V119 H288" fill="none" stroke="#26364b" stroke-width="1.6"/><path d="M288 84 Q320 84 338 105.0 Q320 126 288 126 Q305 105.0 288 84 Z" fill="white" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="middle" x="313" y="109.0">OR</text><path d="M338 105 H386" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="13" font-weight="bold" text-anchor="start" x="394" y="109">borrow</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A Full Subtractor is a combinational circuit that subtracts three 1-bit inputs — minuend, subtrahend, and borrow-in — and produces Difference and Borrow-out. d = a ⊕ b ⊕ c, borrow = a̅b + a̅c + bc.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>a</th><th>b</th><th>c</th><th>d (Difference)</th><th>borrow</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>full_subtractor.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module full_subtractor(a, b, c, d, borrow);
+input a;
+input b;
+input c;
+output d;
+output borrow;
+assign d = a ^ b ^ c;
+assign borrow = (~a &amp; b) | (~a &amp; c) | (b &amp; c);
+endmodule</code></pre></div>
+<h3>full_subtractor_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module full_subtractor_tb;
+reg a;
+reg b;
+reg c;
+wire d;
+wire borrow;
+full_subtractor DUT(
+    .a(a),
+    .b(b),
+    .c(c),
+    .d(d),
+    .borrow(borrow)
+);
+initial begin
+    a = 0; b = 0; c = 0; #10;
+    a = 0; b = 0; c = 1; #10;
+    a = 0; b = 1; c = 0; #10;
+    a = 0; b = 1; c = 1; #10;
+    a = 1; b = 0; c = 0; #10;
+    a = 1; b = 0; c = 1; #10;
+    a = 1; b = 1; c = 0; #10;
+    a = 1; b = 1; c = 1; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e6">
+<h2>06 | 4-bit ALU Using Verilog</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for 4-bit ALU" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">4-bit ALU</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">Arithmetic &amp; Logic</text><path d="M68 46.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="50.5">A[3:0]</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">B[3:0]</text><path d="M68 103.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="107.5">Sel[2:0]</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">Y[3:0]</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A 4-bit ALU (Arithmetic Logic Unit) is a digital circuit that performs arithmetic and logical operations on 4-bit binary numbers.</p>
+<h3>Operation table</h3>
+<div class="tablewrap"><table><tr><th>Sel[2:0]</th><th>Operation</th></tr><tr><td>000</td><td>A + B (Addition)</td></tr><tr><td>001</td><td>A − B (Subtraction)</td></tr><tr><td>010</td><td>A &amp; B (AND)</td></tr><tr><td>011</td><td>A | B (OR)</td></tr><tr><td>100</td><td>A ^ B (XOR)</td></tr><tr><td>101</td><td>~A (NOT)</td></tr><tr><td>110</td><td>A + 1 (Increment)</td></tr><tr><td>111</td><td>A − 1 (Decrement)</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>alu_4bit.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module alu_4bit(a, b, sel, y);
+input [3:0] a;
+input [3:0] b;
+input [2:0] sel;
+output [3:0] y;
+assign y = (sel == 3&#x27;b000) ? (a + b) :
+           (sel == 3&#x27;b001) ? (a - b) :
+           (sel == 3&#x27;b010) ? (a &amp; b) :
+           (sel == 3&#x27;b011) ? (a | b) :
+           (sel == 3&#x27;b100) ? (a ^ b) :
+           (sel == 3&#x27;b101) ? (~a) :
+           (sel == 3&#x27;b110) ? (a + 1) :
+           (sel == 3&#x27;b111) ? (a - 1) :
+           4&#x27;b0000;
+endmodule</code></pre></div>
+<h3>alu_4bit_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module alu_4bit_tb;
+reg [3:0] a, b;
+reg [2:0] sel;
+wire [3:0] y;
+alu_4bit DUT (
+    .a(a),
+    .b(b),
+    .sel(sel),
+    .y(y)
+);
+initial begin
+    a = 4&#x27;b0101;
+    b = 4&#x27;b0011;
+    sel = 3&#x27;b000; #10;
+    sel = 3&#x27;b001; #10;
+    sel = 3&#x27;b010; #10;
+    sel = 3&#x27;b011; #10;
+    sel = 3&#x27;b100; #10;
+    sel = 3&#x27;b101; #10;
+    sel = 3&#x27;b110; #10;
+    sel = 3&#x27;b111; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e7">
+<h2>07a | Binary-to-Gray — Behavioral Code</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for Binary to Gray" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">Binary to Gray</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">G3=B3, Gi=Bi+1⊕Bi</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">binary[3:0]</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">gray[3:0]</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>Gray code is a binary numbering system where only one bit changes between two consecutive numbers. Equations: G3 = B3, G2 = B3 ⊕ B2, G1 = B2 ⊕ B1, G0 = B1 ⊕ B0. Example: Binary 1011 → Gray 1110.</p>
+<h3>3-bit Binary to Gray reference table</h3>
+<div class="tablewrap"><table><tr><th>Decimal</th><th>Binary</th><th>Gray</th></tr><tr><td>0</td><td>000</td><td>000</td></tr><tr><td>1</td><td>001</td><td>001</td></tr><tr><td>2</td><td>010</td><td>011</td></tr><tr><td>3</td><td>011</td><td>010</td></tr><tr><td>4</td><td>100</td><td>110</td></tr><tr><td>5</td><td>101</td><td>111</td></tr><tr><td>6</td><td>110</td><td>101</td></tr><tr><td>7</td><td>111</td><td>100</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>binary_to_gray.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module binary_to_gray(binary, gray);
+input [3:0] binary;
+output reg [3:0] gray;
+always @(*) begin
+    gray[3] = binary[3];
+    gray[2] = binary[3] ^ binary[2];
+    gray[1] = binary[2] ^ binary[1];
+    gray[0] = binary[1] ^ binary[0];
+end
+endmodule</code></pre></div>
+<h3>binary_to_gray_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module binary_to_gray_tb;
+reg [3:0] binary;
+wire [3:0] gray;
+binary_to_gray DUT(
+    .binary(binary),
+    .gray(gray)
+);
+initial begin
+    binary = 4&#x27;b1011; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e8">
+<h2>07b | Gray-to-Binary — Behavioral Code</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for Gray to Binary" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">Gray to Binary</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">B3=G3, Bi=Bi+1⊕Gi</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">gray[3:0]</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">binary[3:0]</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>Converts a 4-bit Gray code input to Binary output. Equations: B3 = G3, B2 = B3 ⊕ G2, B1 = B2 ⊕ G1, B0 = B1 ⊕ G0. Example: Gray 1110 → Binary 1011.</p>
+<h3>Sample conversions</h3>
+<div class="tablewrap"><table><tr><th>Gray</th><th>Binary</th></tr><tr><td>0000</td><td>0000</td></tr><tr><td>1110</td><td>1011</td></tr><tr><td>1101</td><td>1001</td></tr><tr><td>1000</td><td>1111</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>gray_to_binary.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module gray_to_binary(gray, binary);
+input [3:0] gray;
+output reg [3:0] binary;
+always @(*) begin
+    binary[3] = gray[3];
+    binary[2] = binary[3] ^ gray[2];
+    binary[1] = binary[2] ^ gray[1];
+    binary[0] = binary[1] ^ gray[0];
+end
+endmodule</code></pre></div>
+<h3>gray_to_binary_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module gray_to_binary_tb;
+reg [3:0] gray;
+wire [3:0] binary;
+gray_to_binary DUT(
+    .gray(gray),
+    .binary(binary)
+);
+initial begin
+    gray = 4&#x27;b1101; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e9">
+<h2>08a | Binary-to-Excess-3</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for Binary to Excess-3" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">Binary to Excess-3</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">XS-3 = BCD + 0011</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">binary[3:0]</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">excess3[3:0]</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>Excess-3 (XS-3) is a BCD-based code. To convert a decimal digit to Excess-3, add 3 (0011) to the BCD representation of the decimal digit. Example: 5 → 0101 + 0011 = 1000.</p>
+<h3>Excess-3 table</h3>
+<div class="tablewrap"><table><tr><th>Decimal</th><th>BCD</th><th>Excess-3</th></tr><tr><td>0</td><td>0000</td><td>0011</td></tr><tr><td>1</td><td>0001</td><td>0100</td></tr><tr><td>2</td><td>0010</td><td>0101</td></tr><tr><td>3</td><td>0011</td><td>0110</td></tr><tr><td>4</td><td>0100</td><td>0111</td></tr><tr><td>5</td><td>0101</td><td>1000</td></tr><tr><td>6</td><td>0110</td><td>1001</td></tr><tr><td>7</td><td>0111</td><td>1010</td></tr><tr><td>8</td><td>1000</td><td>1011</td></tr><tr><td>9</td><td>1001</td><td>1100</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>binary_to_excess3.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module binary_to_excess3(binary, excess3);
+input [3:0] binary;
+output reg [3:0] excess3;
+always @(*) begin
+    excess3 = binary + 4&#x27;b0011;
+end
+endmodule</code></pre></div>
+<h3>tb_binary_to_excess3.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module tb_binary_to_excess3;
+reg [3:0] binary;
+wire [3:0] excess3;
+binary_to_excess3 DUT(
+    .binary(binary),
+    .excess3(excess3)
+);
+initial begin
+    binary = 4&#x27;b0100; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e10">
+<h2>08b | Excess-3-to-Binary</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for Excess-3 to Binary" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">Excess-3 to Binary</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">BCD = XS-3 - 0011</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">excess3[3:0]</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">binary[3:0]</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>Converts an Excess-3 (XS-3) 4-bit code back to standard BCD/Binary by subtracting 3 (4&#x27;b0011).</p>
+<h3>Excess-3 to Binary table</h3>
+<div class="tablewrap"><table><tr><th>Excess-3</th><th>BCD / Binary</th><th>Decimal</th></tr><tr><td>0011</td><td>0000</td><td>0</td></tr><tr><td>0100</td><td>0001</td><td>1</td></tr><tr><td>0101</td><td>0010</td><td>2</td></tr><tr><td>0110</td><td>0011</td><td>3</td></tr><tr><td>0111</td><td>0100</td><td>4</td></tr><tr><td>1000</td><td>0101</td><td>5</td></tr><tr><td>1001</td><td>0110</td><td>6</td></tr><tr><td>1010</td><td>0111</td><td>7</td></tr><tr><td>1011</td><td>1000</td><td>8</td></tr><tr><td>1100</td><td>1001</td><td>9</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>excess3_to_binary.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module excess3_to_binary(excess3, binary);
+input [3:0] excess3;
+output reg [3:0] binary;
+always @(*) begin
+    binary = excess3 - 4&#x27;b0011;
+end
+endmodule</code></pre></div>
+<h3>tb_excess3_to_binary.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module tb_excess3_to_binary;
+reg [3:0] excess3;
+wire [3:0] binary;
+excess3_to_binary DUT(
+    .excess3(excess3),
+    .binary(binary)
+);
+initial begin
+    excess3 = 4&#x27;b0011; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e12">
+<h2>09 | 3:8 Decoder</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for 3:8 Decoder" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">3:8 Decoder</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">y = 8&#x27;b00000001 &lt;&lt; a</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">a[2:0]</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">y[7:0]</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A 3:8 Decoder is a combinational logic circuit that converts 3 input bits into 8 output lines. For each input combination, only one output is HIGH (1).</p>
+<h3>Truth table of 3:8 Decoder</h3>
+<div class="tablewrap"><table><tr><th>A</th><th>B</th><th>C</th><th>Y0</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Y4</th><th>Y5</th><th>Y6</th><th>Y7</th></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>decoder.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module decoder(a, y);
+input [2:0] a;
+output reg [7:0] y;
+always @(*) begin
+    y = 8&#x27;b00000001 &lt;&lt; a;
+end
+endmodule</code></pre></div>
+<h3>decoder_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module decoder_tb;
+reg [2:0] a;
+wire [7:0] y;
+integer i;
+decoder DUT (
+    .a(a),
+    .y(y)
+);
+initial begin
+    for (i = 0; i &lt; 8; i = i + 1) begin
+        a = i;
+        #10;
+    end
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e13">
+<h2>10 | 8:3 Priority Encoder — Behavioral Code</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for 8:3 Priority Encoder" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">8:3 Priority Encoder</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">i[7] highest priority</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">i[7:0]</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">y[2:0]</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>An 8:3 Priority Encoder has 8 inputs and 3 outputs. If multiple inputs are HIGH, it gives priority to the highest-order input.</p>
+<h3>Truth table (x = don&#x27;t care)</h3>
+<div class="tablewrap"><table><tr><th>D7</th><th>D6</th><th>D5</th><th>D4</th><th>D3</th><th>D2</th><th>D1</th><th>D0</th><th>Q2</th><th>Q1</th><th>Q0</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>x</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>x</td><td>x</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>x</td><td>x</td><td>x</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td><td>x</td><td>x</td><td>x</td><td>x</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>1</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>x</td><td>1</td><td>1</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>encoder.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module encoder(i, y);
+input [7:0] i;
+output reg [2:0] y;
+always @(*) begin
+    if (i[7])      y = 3&#x27;b111;
+    else if (i[6]) y = 3&#x27;b110;
+    else if (i[5]) y = 3&#x27;b101;
+    else if (i[4]) y = 3&#x27;b100;
+    else if (i[3]) y = 3&#x27;b011;
+    else if (i[2]) y = 3&#x27;b010;
+    else if (i[1]) y = 3&#x27;b001;
+    else           y = 3&#x27;b000;
+end
+endmodule</code></pre></div>
+<h3>encoder_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module encoder_tb;
+reg [7:0] i;
+wire [2:0] y;
+encoder DUT(
+    .i(i),
+    .y(y)
+);
+initial begin
+    i = 8&#x27;b00000001; #10;
+    i = 8&#x27;b00000010; #10;
+    i = 8&#x27;b00000100; #10;
+    i = 8&#x27;b00001000; #10;
+    i = 8&#x27;b00010000; #10;
+    i = 8&#x27;b00100000; #10;
+    i = 8&#x27;b01000000; #10;
+    i = 8&#x27;b10000000; #10;
+    i = 8&#x27;b10000100; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e15">
+<h2>11 | 2-Bit Magnitude Comparator</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for 2-bit Comparator" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="75.0">2-bit Comparator</text><path d="M68 56.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="60.0">a[1:0]</text><path d="M68 94.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="98.0">b[1:0]</text><path d="M300 46.5 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="50.5">g (A &gt; B)</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">e (A = B)</text><path d="M300 103.5 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="107.5">l (A &lt; B)</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A 2-bit comparator is a combinational logic circuit that compares two 2-bit binary numbers (A = A1A0, B = B1B0) and determines whether A is greater than (G), equal to (E), or less than (L) B.</p>
+<h3>Output conditions</h3>
+<div class="tablewrap"><table><tr><th>Condition</th><th>g (A&gt;B)</th><th>e (A=B)</th><th>l (A&lt;B)</th></tr><tr><td>A &gt; B</td><td>1</td><td>0</td><td>0</td></tr><tr><td>A == B</td><td>0</td><td>1</td><td>0</td></tr><tr><td>A &lt; B</td><td>0</td><td>0</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>comparator_2bit.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module comparator(a, b, g, e, l);
+input [1:0] a, b;
+output reg g, e, l;
+always @(*) begin
+    if (a &gt; b) begin
+        g = 1;
+        e = 0;
+        l = 0;
+    end
+    else if (a == b) begin
+        g = 0;
+        e = 1;
+        l = 0;
+    end
+    else begin
+        g = 0;
+        e = 0;
+        l = 1;
+    end
+end
+endmodule</code></pre></div>
+<h3>comparator_2bit_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module comparator_tb;
+reg [1:0] a, b;
+wire g, e, l;
+comparator DUT(
+    .a(a),
+    .b(b),
+    .g(g),
+    .e(e),
+    .l(l)
+);
+initial begin
+    a = 2&#x27;b00; b = 2&#x27;b00; #10;
+    a = 2&#x27;b01; b = 2&#x27;b00; #10;
+    a = 2&#x27;b01; b = 2&#x27;b10; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e16">
+<h2>12 | 4-Bit Magnitude Comparator</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for 4-bit Comparator" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="75.0">4-bit Comparator</text><path d="M68 56.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="60.0">a[3:0]</text><path d="M68 94.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="98.0">b[3:0]</text><path d="M300 46.5 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="50.5">g (A &gt; B)</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">e (A = B)</text><path d="M300 103.5 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="107.5">l (A &lt; B)</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A 4-bit magnitude comparator is a combinational logic circuit that compares two 4-bit binary numbers (A and B) and determines whether A &gt; B, A = B, or A &lt; B.</p>
+<h3>Output conditions</h3>
+<div class="tablewrap"><table><tr><th>Condition</th><th>g (A&gt;B)</th><th>e (A=B)</th><th>l (A&lt;B)</th></tr><tr><td>A &gt; B</td><td>1</td><td>0</td><td>0</td></tr><tr><td>A == B</td><td>0</td><td>1</td><td>0</td></tr><tr><td>A &lt; B</td><td>0</td><td>0</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>comparator_4bit.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module comparator(a, b, g, e, l);
+input [3:0] a, b;
+output reg g, e, l;
+always @(*) begin
+    if (a &gt; b) begin
+        g = 1;
+        e = 0;
+        l = 0;
+    end
+    else if (a == b) begin
+        g = 0;
+        e = 1;
+        l = 0;
+    end
+    else begin
+        g = 0;
+        e = 0;
+        l = 1;
+    end
+end
+endmodule</code></pre></div>
+<h3>comparator_4bit_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module comparator_tb;
+reg [3:0] a, b;
+wire g, e, l;
+comparator DUT(
+    .a(a),
+    .b(b),
+    .g(g),
+    .e(e),
+    .l(l)
+);
+initial begin
+    a = 4&#x27;b0000; b = 4&#x27;b0000; #10;
+    a = 4&#x27;b0001; b = 4&#x27;b0000; #10;
+    a = 4&#x27;b0001; b = 4&#x27;b1000; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e17">
+<h2>13 | JK Flip-Flop</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for JK Flip-Flop" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">JK Flip-Flop</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">posedge clk</text><path d="M68 46.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="50.5">J</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">K</text><path d="M68 103.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="107.5">clk</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">Q</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A JK flip-flop is a sequential logic circuit that stores one bit of data (0 or 1). It has two inputs J and K, one clock input, and outputs Q and Q̅. Applications: Counters, Registers, Memory circuits, Frequency division.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>J</th><th>K</th><th>Output</th><th>Operation</th></tr><tr><td>0</td><td>0</td><td>Q</td><td>No change</td></tr><tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr><tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr><tr><td>1</td><td>1</td><td>Q̅</td><td>Toggle</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>jk_ff.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module jk_ff(J, K, clk, Q);
+input J, K, clk;
+output reg Q;
+always @(posedge clk)
+begin
+    case({J, K})
+        2&#x27;b00: Q &lt;= Q;
+        2&#x27;b01: Q &lt;= 0;
+        2&#x27;b10: Q &lt;= 1;
+        2&#x27;b11: Q &lt;= ~Q;
+    endcase
+end
+endmodule</code></pre></div>
+<h3>jk_ff_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module jk_ff_tb;
+reg J, K, clk;
+wire Q;
+jk_ff DUT(
+    .J(J),
+    .K(K),
+    .clk(clk),
+    .Q(Q)
+);
+initial
+begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+initial
+begin
+    J = 0; K = 0; #10;
+    J = 0; K = 1; #10;
+    J = 1; K = 0; #10;
+    J = 1; K = 1; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e18">
+<h2>14 | SR Flip-Flop</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for SR Flip-Flop" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">SR Flip-Flop</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">posedge clk</text><path d="M68 46.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="50.5">S</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">R</text><path d="M68 103.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="107.5">clk</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">Q</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>An SR flip-flop (Set-Reset Flip-Flop) is a sequential logic circuit used to store one bit of data (0 or 1). S=1, R=1 is invalid for the basic active-high SR flip-flop. Applications: Memory circuits, Registers, Control circuits, Digital systems.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>S</th><th>R</th><th>Output</th><th>Operation</th></tr><tr><td>0</td><td>0</td><td>Q</td><td>No change</td></tr><tr><td>0</td><td>1</td><td>0</td><td>Reset</td></tr><tr><td>1</td><td>0</td><td>1</td><td>Set</td></tr><tr><td>1</td><td>1</td><td>Invalid</td><td>Forbidden</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>sr_ff.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module sr_ff(S, R, clk, Q);
+input S, R, clk;
+output reg Q;
+always @(posedge clk)
+begin
+    case({S, R})
+        2&#x27;b00: Q &lt;= Q;    // No change
+        2&#x27;b01: Q &lt;= 0;    // Reset
+        2&#x27;b10: Q &lt;= 1;    // Set
+        2&#x27;b11: Q &lt;= 1&#x27;bx; // Invalid
+    endcase
+end
+endmodule</code></pre></div>
+<h3>sr_ff_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module sr_ff_tb;
+reg S, R, clk;
+wire Q;
+sr_ff DUT(
+    .S(S),
+    .R(R),
+    .clk(clk),
+    .Q(Q)
+);
+initial
+begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+initial
+begin
+    S = 0; R = 0; #10;
+    S = 0; R = 1; #10;
+    S = 1; R = 0; #10;
+    #10 S = 1; R = 1; #10;
+    $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e19">
+<h2>15 | T Flip-Flop</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for T Flip-Flop" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">T Flip-Flop</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">posedge clk</text><path d="M68 46.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="50.5">T</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">clk</text><path d="M68 103.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="107.5">rst</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">Q</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A T (Toggle) flip-flop is a sequential circuit that stores one bit of data. When T = 0, output remains unchanged; when T = 1, output toggles. Applications: Counters, Frequency dividers, Digital circuits.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>T</th><th>Next Q</th><th>Operation</th></tr><tr><td>0</td><td>Q</td><td>No change</td></tr><tr><td>1</td><td>Q̅</td><td>Toggle</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>t_ff.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module t_ff(T, clk, rst, Q);
+input T, clk, rst;
+output reg Q;
+always @(posedge clk)
+begin
+    if (rst)
+        Q &lt;= 1&#x27;b0;
+    else if (T)
+        Q &lt;= ~Q;
+    else
+        Q &lt;= Q;
+end
+endmodule</code></pre></div>
+<h3>t_ff_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module t_ff_tb;
+reg T, clk, rst;
+wire Q;
+t_ff DUT(
+    .T(T),
+    .clk(clk),
+    .rst(rst),
+    .Q(Q)
+);
+initial
+begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+initial
+begin
+    rst = 1;
+    T = 0;
+    #10 rst = 0;
+    #5 T = 1;
+    #20 T = 0;
+    #20 T = 1;
+    #20 T = 0;
+    #10 $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section><section id="e20">
+<h2>16 | D Flip-Flop</h2>
+<figure style="background:#fff;padding:12px;text-align:left">
+<figcaption>Circuit / Block Diagram</figcaption>
+<div style="border-bottom:1px solid #e1e7ef;overflow:auto"><svg aria-label="Block diagram for D Flip-Flop" role="img" style="width:420px;max-width:100%;height:auto" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg"><rect x="120" y="18" width="180" height="114" rx="8" fill="#f5f8ff" stroke="#26364b" stroke-width="1.8"/><text fill="#17243b" font-size="14" font-weight="bold" text-anchor="middle" x="210.0" y="71.0">D Flip-Flop</text><text fill="#52627a" font-size="11" font-weight="normal" text-anchor="middle" x="210.0" y="91.0">posedge clk</text><path d="M68 46.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="50.5">D</text><path d="M68 75.0 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="79.0">clk</text><path d="M68 103.5 H120" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="end" x="62" y="107.5">rst</text><path d="M300 75.0 H352" fill="none" stroke="#26364b" stroke-width="1.6"/><text fill="#17243b" font-size="12" font-weight="normal" text-anchor="start" x="358" y="79.0">Q</text></svg></div>
+</figure>
+<h3>Aim and theory</h3>
+<p>A D Flip-Flop (Data Flip-Flop) is a sequential logic circuit used to store one bit of data (0 or 1). D = 0 → Output becomes 0; D = 1 → Output becomes 1.</p>
+<h3>Truth table</h3>
+<div class="tablewrap"><table><tr><th>D</th><th>Q (Next)</th></tr><tr><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td></tr></table></div>
+<h3>Verilog and testbench</h3>
+<h3>d_ff.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module d_ff(D, clk, rst, Q);
+input D, clk, rst;
+output reg Q;
+always @(posedge clk)
+begin
+    if (rst)
+        Q &lt;= 1&#x27;b0;
+    else
+        Q &lt;= D;
+end
+endmodule</code></pre></div>
+<h3>d_ff_tb.v</h3><div class="code"><button onclick="copyCode(this)">Copy code</button><pre><code>module d_ff_tb;
+reg D, clk, rst;
+wire Q;
+d_ff DUT(
+    .D(D),
+    .clk(clk),
+    .rst(rst),
+    .Q(Q)
+);
+initial
+begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+initial
+begin
+    rst = 1;
+    D = 0;
+    #10 rst = 0;
+    #5 D = 1;
+    #20 D = 0;
+    #20 D = 1;
+    #20 D = 0;
+    #10 $finish;
+end
+endmodule</code></pre></div>
+<h3>Result</h3>
+<p>After successful simulation: The circuit was designed using Verilog HDL and its functionality was verified using Vivado 2018.3.</p>
+</section>
+</main>
+<script>async function copyCode(b){const s=b.parentElement.querySelector("code").textContent;try{await navigator.clipboard.writeText(s)}catch(e){const t=document.createElement("textarea");t.value=s;document.body.append(t);t.select();document.execCommand("copy");t.remove()}b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1500)}</script>
+</body>
+</html>
