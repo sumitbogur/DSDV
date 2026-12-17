@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/Digital_Logic_Lab_Gate_Diagrams.html" }
+  ]
+}
